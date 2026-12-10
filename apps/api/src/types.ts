@@ -23,6 +23,7 @@ export interface Env {
   RATE_LIMITER?: DurableObjectNamespace;
   CORS_ORIGIN: string;
   ENVIRONMENT?: string;
+  MAINTENANCE_MODE?: string;
   LOCAL_REVIEW_AUTH?: string;
   /** Absolute API base including `/v1`, e.g. https://…workers.dev/v1 */
   PUBLIC_API_BASE?: string;

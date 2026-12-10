@@ -252,4 +252,19 @@ await check('admin password changes revoke only that account sessions in the sam
   assert.equal(sql.prepare("SELECT COUNT(*) n FROM admin_sessions WHERE admin_id='admin-fixture'").get().n,0);
   assert.equal(sql.prepare("SELECT COUNT(*) n FROM admin_sessions WHERE admin_id='other-admin'").get().n,1);
 });
+await check('maintenance blocks new auth without interrupting existing sessions or website data',async()=>{
+  env.MAINTENANCE_MODE='true';
+  try {
+    for(const [path,method,token] of [['/auth/status','GET',''],['/admin/auth','POST','']]){
+      const result=await req(path,method,undefined,token);
+      assert.equal(result.status,500);assert.equal(result.body.error,'500 Error');
+    }
+    assert.equal((await req('/profile')).status,200);
+    assert.equal((await req('/admin/auth/validate','GET',undefined,'admin')).status,200);
+    assert.equal((await app.request('https://api.example.test/health',{},env)).status,200);
+    const preflight=await app.request('https://api.example.test/v1/admin/auth',{method:'OPTIONS',headers:{Origin:'http://localhost:3000','Access-Control-Request-Method':'POST'}},env);
+    assert.notEqual(preflight.status,503);
+  } finally {delete env.MAINTENANCE_MODE;}
+  assert.equal((await req('/profile')).status,200);
+});
 console.log(`Completed ${count} integration regressions against an isolated SQLite database.`);

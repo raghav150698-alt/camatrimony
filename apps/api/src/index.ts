@@ -30,12 +30,22 @@ const app = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
 // Global middleware
 app.use("*", logger(line=>console.log(line.replace(/\?[^\s]+/g,"?[redacted]"))));
 app.use("*", (c, next) => corsMiddleware(c.env)(c, next));
+app.use('/v1/*', async (c, next) => {
+  const isSignIn = c.req.path === '/v1/auth/status' || (c.req.path === '/v1/admin/auth' && c.req.method === 'POST');
+  if (c.env.MAINTENANCE_MODE === 'true' && isSignIn) {
+    c.header('Cache-Control', 'no-store');
+    c.header('Retry-After', '3600');
+    return c.json({ error: '500 Error', code: 'MAINTENANCE' }, 500);
+  }
+  await next();
+});
 
 // Health check
 app.get("/", (c) => c.json({ status: "ok", service: "camatrimony-api", version: "0.0.1" }));
 app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Mount user routes
+app.get('/v1/auth/status', c => c.json({ available: true }));
 app.route("/v1/profile", profileRoutes);
 app.route("/v1/profiles", profilesRoutes);
 app.route("/v1/interests", interestsRoutes);
