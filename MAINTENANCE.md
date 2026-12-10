@@ -1,6 +1,6 @@
 # Temporary sign-in pause
 
-The member login and registration routes, and the admin login route, return an HTTP 500 page containing only `500 Error`. The response has no authentication scripts, so the paused pages do not initialize reCAPTCHA or send OTPs. Public pages, their static assets and existing authenticated routes continue through the normal application.
+The member login and registration routes, and the admin login route, return an HTTP 500 plain, unstyled page headed `500 Internal Server Error`. The response has no authentication scripts, so the paused pages do not initialize reCAPTCHA or send OTPs. Public pages, their static assets and existing authenticated routes continue through the normal application.
 
 The API rejects new dedicated administrator login attempts and `/v1/auth/status` while `MAINTENANCE_MODE=true`. Existing sessions and public API data are not interrupted by this switch.
 
