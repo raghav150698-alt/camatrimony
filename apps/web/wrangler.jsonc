@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "camatrimony-web",
   "main": "worker.mjs",
-  "vars": { "MAINTENANCE_MODE": "true" },
+  "vars": { "MAINTENANCE_MODE": "false" },
   "compatibility_date": "2026-10-01",
   "compatibility_flags": [
     "nodejs_compat",
